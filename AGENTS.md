@@ -40,7 +40,7 @@ Implementado en código:
 - WorkManager usa `SystemForegroundService` con `foregroundServiceType="dataSync"` fusionado en el manifiesto.
 - Publicidad (flavor `play`): tarjeta nativa en la biblioteca tras los 6 primeros vídeos, tope de 1/hora y 4/día persistido, sin anuncios en reproductor/baúl/carpetas/ajustes/búsqueda, consentimiento UMP con "Opciones de privacidad" en Ajustes.
 - Build personal `foss` sin SDK de anuncios ni permiso de Internet.
-- Docker, scripts PowerShell, keystore de depuración fijo, build release/AAB, GPL-3.0 y documentación.
+- Entorno nativo (JDK 17 + Android SDK 36), scripts PowerShell, keystore de depuración fijo, build release/AAB, GPL-3.0 y documentación.
 
 Pendiente de validar en dispositivo:
 
@@ -59,14 +59,10 @@ Pendiente de validar en dispositivo:
 
 | Componente | Versión |
 |---|---|
-| Docker | 29.8.1 probado |
-| Imagen | `vidplay-android-build:latest` (Ubuntu 24.04) |
-| JDK | 17 |
-| Android SDK | 36 |
-| Build tools | 36.0.0 |
-| NDK | 27.2.12479018 |
-| CMake | 3.22.1 |
-| Gradle | 8.13 |
+| JDK | Temurin 17.0.21.1 (portátil en `C:\Android\jdk-17`) |
+| Android SDK | 36 (platform 36, en `C:\Android\sdk`) |
+| Build tools | 35.0.0 y 36.0.0 |
+| Gradle | 8.13 (wrapper) |
 | AGP | 8.13.2 |
 | Kotlin | 2.2.21 |
 | KSP | 2.2.21-2.0.5 |
@@ -85,12 +81,14 @@ Pendiente de validar en dispositivo:
 ## Compilar e instalar
 
 ```powershell
-.\scripts\build-image.ps1
+.\scripts\setup-android.ps1        # solo la primera vez: JDK 17 + SDK 36 en C:\Android
 .\scripts\build-debug.ps1          # playDebug, anuncios de prueba
 .\scripts\install-debug.ps1
 .\scripts\run-device-tests.ps1     # test instrumentado de Keystore/PIN
 .\scripts\build-personal.ps1       # APK personal sin anuncios en .\personal\
 ```
+
+No se usa Docker en local. `android-env.ps1` configura `JAVA_HOME`, `ANDROID_HOME` y `PATH` solo en el proceso de compilación; no modifica las variables del usuario ni del sistema. El `tools/docker/android-build.Dockerfile` queda como opción de CI.
 
 Salida debug: `app\build\outputs\apk\play\debug\app-play-debug.apk`.
 

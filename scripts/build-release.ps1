@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$Apk,
     [int]$VersionCode = 0
 )
@@ -6,32 +6,28 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$image = "vidplay-android-build:latest"
+. (Join-Path $PSScriptRoot "android-env.ps1")
 $properties = Join-Path $root "keystore.properties"
 
 if (-not (Test-Path $properties)) {
     throw "Falta keystore.properties. Ejecuta primero .\scripts\create-upload-keystore.ps1"
 }
 
-$imageExists = docker image inspect $image 2>$null
-if ($LASTEXITCODE -ne 0) {
-    & (Join-Path $PSScriptRoot "build-image.ps1")
-    if ($LASTEXITCODE -ne 0) { throw "No se pudo construir la imagen Android." }
-}
-
-$mountProject = "type=bind,source=$root,target=/workspace"
-$mountCache = "type=volume,source=vidplay-gradle-cache,target=/gradle-cache"
 $task = if ($Apk) { ":app:assemblePlayRelease" } else { ":app:bundlePlayRelease" }
-$versionArg = if ($VersionCode -gt 0) { "-PversionCode=$VersionCode" } else { "" }
+$gradleArgs = @($task)
+if ($VersionCode -gt 0) { $gradleArgs += "-PversionCode=$VersionCode" }
+$gradleArgs += "--stacktrace"
 
-docker run --rm `
-    --mount $mountProject `
-    --mount $mountCache `
-    -w /workspace `
-    $image `
-    bash -lc "./gradlew $task $versionArg --no-daemon --stacktrace"
-
-if ($LASTEXITCODE -ne 0) { throw "La compilación release falló." }
+Push-Location $root
+try {
+    # Sin --no-daemon: el daemon de Gradle reutiliza la JVM y el cache entre builds.
+    & ".\gradlew.bat" @gradleArgs
+    if ($LASTEXITCODE -ne 0) { throw "La compilación release falló." }
+}
+finally {
+    Pop-Location
+    Restore-VidplayEnv $VidplayEnvBackup
+}
 
 if ($Apk) {
     $artifact = Join-Path $root "app\build\outputs\apk\play\release\app-play-release.apk"

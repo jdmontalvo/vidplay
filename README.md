@@ -15,15 +15,16 @@ Reproductor de vídeo local para Android, rápido y sin nube, con baúl cifrado 
 
 ## Requisitos
 
-- Docker Desktop (probado con Docker 29.8.1 en Windows 11).
-- `adb` de Android Platform Tools en `C:\Android\platform-tools` (o variable `ADB`).
+- Windows con PowerShell 5.1 o superior.
+- JDK 17 y Android SDK 36 (platform 36 y build-tools 35.0.0/36.0.0). No hace falta Android Studio ni Docker.
+- `adb` (incluido en el SDK) en `C:\Android\sdk\platform-tools` (o variable `ADB`).
 - Teléfono Android 8.0 (API 26) o superior.
 
 ## Compilar
 
 ```powershell
-.\scripts\build-image.ps1   # solo la primera vez
-.\scripts\build-debug.ps1   # flavor "play" con anuncios de prueba
+.\scripts\setup-android.ps1   # solo la primera vez: descarga JDK 17 y SDK 36 en C:\Android
+.\scripts\build-debug.ps1     # flavor "play" con anuncios de prueba
 ```
 
 El APK queda en:
@@ -97,9 +98,11 @@ Si `ads.properties` no existe, la build de release compila y firma, pero deja lo
 - En dispositivos rooteados o con depuración ADB, una persona con acceso privilegiado puede comprometer la app.
 - El borrado del original puede fallar en proveedores SAF que no lo permiten; VidCofre avisa y deja el pendiente para reintentar.
 
-## Despliegue Docker
+## Entorno de compilación
 
-La app se compila dentro de Ubuntu 24.04 con JDK 17, Android SDK 36, build-tools 36.0.0, NDK 27.2.12479018, CMake 3.22.1 y Gradle 8.13. Docker solo se usa para compilar; la app no tiene servidor.
+La compilación es nativa en Windows, sin Docker. `scripts\setup-android.ps1` instala un JDK 17 (Temurin) y el Android SDK 36 en `C:\Android`; `scripts\android-env.ps1` configura `JAVA_HOME`, `ANDROID_HOME` y `PATH` **solo dentro del proceso** que compila, así que el resto de aplicaciones del equipo no se ven afectadas. Gradle 8.13 se descarga con el wrapper la primera vez y después se reutilizan el daemon y la caché local.
+
+El proyecto no usa `externalNativeBuild`, así que no hacen falta NDK ni CMake. El `tools/docker/android-build.Dockerfile` se conserva únicamente como opción de CI reproducible; el flujo local no lo usa.
 
 ## Documentación
 

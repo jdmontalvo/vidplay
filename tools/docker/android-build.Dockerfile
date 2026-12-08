@@ -1,3 +1,4 @@
+# Solo para CI. El flujo local en Windows es nativo: scripts\setup-android.ps1.
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive

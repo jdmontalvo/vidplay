@@ -3,25 +3,20 @@
 ## Compilar e instalar
 
 ```powershell
-.\scripts\build-image.ps1
+.\scripts\setup-android.ps1   # solo la primera vez
 .\scripts\build-debug.ps1
 .\scripts\install-debug.ps1
 ```
 
-El POCO F7 Ultra de pruebas tiene `adb` en `C:\Android\platform-tools\adb.exe`. En HyperOS, `adb shell input tap` está bloqueado (`INJECT_EVENTS`); usa toques manuales o los hooks de depuración.
+El POCO F7 Ultra de pruebas usa `adb` de `C:\Android\sdk\platform-tools\adb.exe` (o `C:\Android\platform-tools\adb.exe`). En HyperOS, `adb shell input tap` está bloqueado (`INJECT_EVENTS`); usa toques manuales o los hooks de depuración.
 
 ## Test instrumentado de Keystore/PIN
 
 ```powershell
-# Compila el APK de tests (si aún no existe)
-docker run --rm `
-  --mount type=bind,source="$PWD",target=/workspace `
-  --mount type=volume,source=vidplay-gradle-cache,target=/gradle-cache `
-  -w /workspace vidplay-android-build:latest `
-  bash -lc "./gradlew :app:assemblePlayDebugAndroidTest"
-
 .\scripts\run-device-tests.ps1
 ```
+
+El script compila el APK de debug y el de tests si faltan, los instala y ejecuta el test instrumentado.
 
 El test crea una DEK, la envuelve con Android Keystore y con PBKDF2/PIN, y verifica que ambas copias la recuperan. Después borra las claves de prueba.
 
