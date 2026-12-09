@@ -43,7 +43,9 @@ if (-not (Test-Path $adsFile)) {
     Write-Host "AVISO: falta ads.properties. Este AAB compila con los anuncios DESACTIVADOS." -ForegroundColor Yellow
     Write-Host "Copia ads.properties.example a ads.properties, rellena tus IDs de AdMob y vuelve a compilar." -ForegroundColor Yellow
 } else {
-    $adsText = Get-Content $adsFile -Raw
+    # Solo cuentan las claves reales: los comentarios pueden mencionar los IDs
+    # de prueba sin que el build los use.
+    $adsText = (Get-Content $adsFile | Where-Object { $_ -notmatch "^\s*#" }) -join "`n"
     if ($adsText -match "3940256099942544") {
         Write-Host ""
         Write-Host "AVISO: ads.properties contiene los IDs de PRUEBA de Google." -ForegroundColor Yellow

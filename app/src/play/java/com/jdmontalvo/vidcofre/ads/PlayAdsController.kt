@@ -359,6 +359,6 @@ class PlayAdsController(private val context: Context) : AdsController {
         const val MAX_PER_DAY = 4
 
         /** Hashed id of the debug device, printed by UMP in logcat. */
-        const val DEBUG_TEST_DEVICE = ""
+        const val DEBUG_TEST_DEVICE = "5AE3D974A750CE3E01A6E7331A4D6FBF"
     }
 }

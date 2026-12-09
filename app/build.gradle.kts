@@ -107,10 +107,21 @@ android {
             signingConfig = signingConfigs.getByName("fixedDebug")
             // Debug always uses Google's test ids so nobody clicks live ads.
             buildConfigField("boolean", "ADS_CONFIGURED", "true")
+            // With a real App ID in ads.properties, debug uses it so the UMP
+            // consent form can be tested; the ad unit stays the test one.
+            if (releaseAdMobAppId.isNotBlank()) {
+                buildConfigField("String", "ADMOB_APP_ID", "\"$releaseAdMobAppId\"")
+                manifestPlaceholders["admobAppId"] = releaseAdMobAppId
+            }
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                // Incluye la tabla de símbolos nativos en el AAB para que Play
+                // pueda simbolizar crashes de FFmpeg/Media3. No se envía al dispositivo.
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             buildConfigField("boolean", "ADS_CONFIGURED", adsConfigured.toString())
             buildConfigField(
                 "String",
